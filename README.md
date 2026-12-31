@@ -10,7 +10,7 @@ You need a free GitHub account.
 1. Open your drawing in [the editor](https://thrl.ing/editor/). It also takes `.thr` and `.svg` files.
 2. On the Save tab, fill in the title, your name, a few tags and a license, then save it as a `.thrl` file.
 3. [Upload it here](https://github.com/mattbaylor/thrl-drawings/upload/main/drawings) and propose the change. GitHub makes a copy of this repository for you and opens a pull request.
-4. A program checks the file and says what to fix, if anything. Then a person looks at it.
+4. Matt, who looks after this, starts a program that checks the file and says what to fix, if anything. After that, Matt looks at the drawing.
 
 Once it's approved, it shows up on the site within minutes. One person looks after this in spare time, so an answer can take a while.
 
