@@ -1,0 +1,46 @@
+# Looks at the drawings in a pull request, with the check that thrl.ing itself uses. The server runs its own copy again before it
+# publishes anything, so what this says is help for the person who sends a drawing and for the one who decides.
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drawings:
+    name: Drawings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2      # a pull request is checked out merged; the commit before that is what it goes on
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: mattbaylor/oss-sand-table
+          ref: fcb80c074c0590ac6a2d86c3d49a2e20d6ba61ea      # raise this when the check there changes
+          path: .check
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Make the check
+        working-directory: .check/site
+        run: npm ci --ignore-scripts --silent && (cd ../thrl-converter && npm ci --ignore-scripts --silent) && npm run --silent check:drawings
+      - name: Look at the drawings
+        env:
+          # The owner also changes other files here
+          ONLY_DRAWINGS: ${{ github.event_name == 'pull_request' && github.event.pull_request.author_association != 'OWNER' }}
+        run: |
+          if [ "$ONLY_DRAWINGS" = true ]; then
+            git diff --name-status --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changes"
+            node .check/site/dist-check/check.mjs check drawings "$RUNNER_TEMP/changes"
+          else
+            node .check/site/dist-check/check.mjs check drawings
+          fi
